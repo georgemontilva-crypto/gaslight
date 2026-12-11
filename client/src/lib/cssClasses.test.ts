@@ -34,6 +34,13 @@ const OWN_CLASSES = [
   "no-scrollbar",
   "text-balance",
   "admin",
+  "tag-winter",
+  "panel-frost",
+  "btn-ice",
+  "frost",
+  "frost-edge",
+  "text-iced",
+  "glow-ice",
 ];
 
 function sourceFiles(dir: string): string[] {

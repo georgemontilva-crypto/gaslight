@@ -36,6 +36,13 @@
       "when": 1793665240697,
       "tag": "0004_preroll_displays",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1793668840697,
+      "tag": "0005_winter_edition",
+      "breakpoints": true
     }
   ]
 }

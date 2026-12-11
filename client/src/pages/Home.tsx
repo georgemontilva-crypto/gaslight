@@ -4,6 +4,7 @@ import { Lockup } from "@/components/Logo";
 import { Pack } from "@/components/Pack";
 import { PublicLayout } from "@/components/PublicLayout";
 import { ReelVideo } from "@/components/ReelVideo";
+import { Flake, FrostEdge, Snow, WinterBadge } from "@/components/Snow";
 import {
   accentStyle,
   strainLabel,
@@ -14,7 +15,7 @@ import {
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { STRAINS } from "@shared/const";
-import { groupByLine, lineSlug } from "@shared/lines";
+import { groupByLine, isWinterLine, lineSlug, WINTER_SEASON } from "@shared/lines";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -31,7 +32,8 @@ export default function Home() {
 
   return (
     <PublicLayout>
-      <Hero groups={groups} />
+      <Hero groups={groups.filter(g => !isWinterLine(g.name))} hasWinter={groups.some(g => isWinterLine(g.name))} />
+      <WinterSection groups={groups.filter(g => isWinterLine(g.name))} />
       <BrandSection
         strainCount={all.length}
         lineCount={groups.length}
@@ -53,7 +55,7 @@ type Group = ReturnType<typeof groupByLine<CatalogProduct>>[number];
    lockup in the middle. The three packs stand in the flames along the bottom,
    one from each line, and each is the way into its line. */
 
-function Hero({ groups }: { groups: Group[] }) {
+function Hero({ groups, hasWinter }: { groups: Group[]; hasWinter: boolean }) {
   /* One stand per line, showing its first strains' pouches. The singles are
      narrow, so that line fans out three of them where the others show one. */
   const face = (group: Group | undefined, height: string, count = 1) => {
@@ -83,6 +85,9 @@ function Hero({ groups }: { groups: Group[] }) {
       <FlameSides />
       <FlameFloor />
       <Embers />
+      {/* Fire and ice: while the Winter Edition is the news, it snows on
+          the fire too. */}
+      {WINTER_SEASON && hasWinter && <Snow density={0.45} />}
       {/* A dark pool behind the text so it never fights the wood grain. */}
       <div
         aria-hidden
@@ -91,6 +96,15 @@ function Hero({ groups }: { groups: Group[] }) {
 
       <div className="container relative grid !max-w-[1380px] grid-cols-[auto_auto] items-end justify-center gap-x-4 gap-y-10 pb-9 pt-9 sm:gap-x-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)_minmax(0,1fr)] lg:gap-x-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)_minmax(0,1fr)] xl:gap-x-8 lg:pb-12 lg:pt-14">
         <div className="col-span-2 text-center lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:pb-16">
+          {hasWinter && (
+            <a
+              href="#winter"
+              className="tag tag-winter mb-6 hover:!bg-ice hover:!text-black"
+            >
+              <Flake className="text-ice" />
+              New: Winter Edition
+            </a>
+          )}
           <h1>
             <Lockup
               eager
@@ -172,6 +186,108 @@ function HeroStand({
   );
 }
 
+/* ─── Winter Edition ────────────────────────────────────────────────────────
+   The seasonal drop, right under the hero: the fire gives way to ice. One
+   card per winter line, led by its display box, with the six pouches under
+   it as the way into each strain. */
+
+function WinterSection({ groups }: { groups: Group[] }) {
+  if (groups.length === 0) return null;
+  const strainCount = groups.reduce((n, g) => n + g.items.length, 0);
+
+  return (
+    <section
+      id="winter"
+      aria-labelledby="winter-title"
+      className="frost relative isolate scroll-mt-20 overflow-hidden border-b border-rule"
+    >
+      <Snow />
+      <FrostEdge />
+      <div className="container relative py-16 md:py-24">
+        <div className="mx-auto max-w-3xl text-center">
+          <WinterBadge />
+          <h2 id="winter-title" className="text-iced mt-6 text-balance text-6xl md:text-8xl">
+            Winter Edition
+          </h2>
+          <p className="mx-auto mt-5 max-w-2xl text-balance text-lg text-bone/90 md:text-xl">
+            {strainCount} new strains for the cold months, in packs gone to ice:
+            frosted singles of straight indoor exotic, and diamond-infused
+            pre-rolls in an iced-over jug.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          {groups.map(group => {
+            // The display box leads the card when the line has one.
+            const lead = group.items.find(p => p.altImageUrl) ?? group.items[0];
+            const leadSrc = lead.altImageUrl ?? lead.imageUrl;
+            return (
+              <article
+                key={group.name}
+                className="panel panel-frost flex flex-col overflow-hidden bg-black/55 backdrop-blur-[2px]"
+              >
+                <div className="grid flex-1 gap-6 p-6 sm:grid-cols-[minmax(0,200px)_1fr] md:p-8">
+                  <Link
+                    href={`/products/${lead.slug}`}
+                    aria-label={`${lead.name}, ${group.name}`}
+                    className="group relative mx-auto block w-[60%] max-w-[220px] sm:w-full"
+                  >
+                    <span className="glow-ice absolute -inset-x-[20%] -bottom-[6%] top-[25%]" aria-hidden />
+                    {leadSrc && (
+                      <img
+                        src={leadSrc}
+                        alt=""
+                        loading="lazy"
+                        className="relative h-auto w-full drop-shadow-[0_18px_24px_rgba(0,0,0,0.8)] transition-transform duration-300 ease-out group-hover:-translate-y-1.5"
+                      />
+                    )}
+                  </Link>
+                  <div className="flex flex-col justify-center">
+                    <h3 className="line-name is-winter">
+                      <Link href={`/products?line=${lineSlug(group.name)}`}>
+                        {group.name.replace(/^Winter Edition\s+/i, "")}
+                      </Link>
+                    </h3>
+                    {group.info && (
+                      <>
+                        <p className="label mt-4 text-ice">{group.info.format}</p>
+                        <p className="mt-3 text-bone/80">{group.info.blurb}</p>
+                      </>
+                    )}
+                    <Link
+                      href={`/products?line=${lineSlug(group.name)}`}
+                      className="btn btn-ice mt-6 self-start"
+                    >
+                      See the {group.items.length} strains
+                    </Link>
+                  </div>
+                </div>
+
+                <ul className="grid grid-cols-3 gap-x-2 gap-y-5 border-t border-rule bg-black/40 px-4 py-6 sm:grid-cols-6">
+                  {group.items.map(p => (
+                    <li key={p.id} style={accentStyle(p.accentColor)}>
+                      <Link href={`/products/${p.slug}`} className="group block text-center">
+                        <Pack
+                          src={p.imageUrl}
+                          alt={`${p.name} pack`}
+                          className="mx-auto aspect-auto h-[110px] w-full transition-transform duration-300 ease-out group-hover:-translate-y-1"
+                        />
+                        <span className="strain mt-3 block text-[1.05rem] text-accent">
+                          {p.name}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ─── Lineup ────────────────────────────────────────────────────────────── */
 
 function Lineup({ groups, loading }: { groups: Group[]; loading: boolean }) {
@@ -199,10 +315,23 @@ function Lineup({ groups, loading }: { groups: Group[]; loading: boolean }) {
         </p>
       ) : (
         <div className="mt-10 space-y-6 md:space-y-8">
-          {groups.map(group => (
-            <div key={group.name} className="panel overflow-hidden">
+          {groups.map(group => {
+            const winter = isWinterLine(group.name);
+            return (
+            <div
+              key={group.name}
+              className={cn("panel relative isolate overflow-hidden", winter && "panel-frost")}
+            >
+              {winter && <Snow density={0.35} className="-z-10" />}
               <div className="grid lg:grid-cols-[290px_1fr]">
-                <div className="char flex flex-col justify-center border-b border-rule p-6 md:p-8 lg:border-b-0 lg:border-r">
+                <div
+                  className={cn(
+                    "relative flex flex-col justify-center overflow-hidden border-b border-rule p-6 md:p-8 lg:border-b-0 lg:border-r",
+                    winter ? "frost" : "char"
+                  )}
+                >
+                  {winter && <FrostEdge />}
+                  {winter && <WinterBadge className="relative mb-4 self-start" />}
                   {lineSlug(group.name) === "gusherz" && (
                     <img
                       src="/brand/hash-hole.webp"
@@ -215,12 +344,14 @@ function Lineup({ groups, loading }: { groups: Group[]; loading: boolean }) {
                   )}
                   {/* The line name the way the pack prints it: wide capitals
                       in an outlined box. */}
-                  <h3 className="line-name">
+                  <h3 className={cn("line-name relative", winter && "is-winter")}>
                     <Link href={`/products?line=${lineSlug(group.name)}`}>{group.name}</Link>
                   </h3>
                   {group.info && (
                     <>
-                      <p className="label mt-4 text-gold">{group.info.format}</p>
+                      <p className={cn("label mt-4", winter ? "text-ice" : "text-gold")}>
+                        {group.info.format}
+                      </p>
                       <p className="mt-3 text-ash">{group.info.blurb}</p>
                     </>
                   )}
@@ -251,7 +382,8 @@ function Lineup({ groups, loading }: { groups: Group[]; loading: boolean }) {
                 </ul>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </section>

@@ -5,8 +5,8 @@ panel para cargarlos.
 
 | Ruta | Qué es |
 |---|---|
-| `/` | Home: logo y los tres empaques entre las llamas, la marca (con el video destacado), las tres líneas, reels, lo que dice la etiqueta, buscador de reportes y preguntas |
-| `/products` | Todas las cepas, con filtro por línea y por tipo (indica / sativa / hybrid) |
+| `/` | Home: logo y los tres empaques entre las llamas, la Winter Edition con nieve, la marca (con el video destacado), las tres líneas, reels, lo que dice la etiqueta, buscador de reportes y preguntas |
+| `/products` | Todas las cepas (la Winter Edition primero), con filtro por línea y por tipo (indica / sativa / hybrid) |
 | `/products/:slug` | Una cepa: foto del pouch y, como segunda foto, la del display, descripción, botón a su reporte y el resto de la línea |
 | `/lab-reports` | Reportes de todos los lotes, con búsqueda por cepa o número de lote |
 | `/about` | About Us |
@@ -33,6 +33,24 @@ compuestas con `mix-blend-mode: screen`, más un lienzo de brasas
 (`client/src/components/Fire.tsx`). Todo se detiene con
 `prefers-reduced-motion`, y las brasas se pausan fuera de pantalla.
 
+### Winter Edition
+
+Dos líneas de temporada (`Winter Edition Pre-Rolls` y `Winter Edition Diamond
+Infused`, seis cepas cada una) que en vez de fuego llevan hielo: la madera
+enfriada (`.frost`), carámbanos arriba (`.frost-edge`), el sello
+«✻ Winter Edition» y nieve cayendo (`client/src/components/Snow.tsx`, un lienzo
+como el de las brasas: se pausa fuera de pantalla y queda quieta con
+`prefers-reduced-motion`). Una línea es de invierno si en `shared/lines.ts`
+lleva `season: "winter"`.
+
+También nieva sobre el fuego del inicio mientras `WINTER_SEASON` (en
+`shared/lines.ts`) esté en `true`. Al acabar la temporada basta con ponerlo en
+`false`; las líneas de invierno siguen con su nieve.
+
+Las fotos de invierno salen recortadas del catálogo 2026. Las de display solo
+existen para Snow Drift y Silent Night. Si llegan los PNG originales del
+empaque, se pueden reemplazar desde **Products** en el panel.
+
 El logo (`client/public/brand/logo.svg`) está vectorizado a partir del arte del
 empaque: `logo.svg` es el conjunto completo, `logo-mark.svg` solo la llama con
 GAS LIGHT, y `favicon.svg` la llama.
@@ -46,7 +64,7 @@ GAS LIGHT, y `favicon.svg` la llama.
 | `DATABASE_URL` | MySQL. En Railway: `${{MySQL.MYSQL_URL}}` | Sí |
 | `JWT_SECRET` | Firma de la sesión del admin. Larga y aleatoria | Sí |
 | `ADMIN_SETUP_TOKEN` | Secreto para crear el **primer** admin. Borrarla después | Sí, al inicio |
-| `SEED_CATALOG` | `true` carga las 18 cepas al arrancar. Borrarla después | Solo la primera vez |
+| `SEED_CATALOG` | `true` carga las 30 cepas al arrancar. Borrarla después | Solo la primera vez |
 | `R2_ACCOUNT_ID` | Cloudflare R2 | Para subir archivos |
 | `R2_ACCESS_KEY_ID` | Cloudflare R2 | Para subir archivos |
 | `R2_SECRET_ACCESS_KEY` | Cloudflare R2 | Para subir archivos |
@@ -77,6 +95,7 @@ Sin las de Resend los mensajes de contacto se guardan y se leen en
    - las cinco `R2_…`
 4. Esperar el deploy. En los logs debe salir:
    `[Migrations] Database is up to date.` y `[Seed] Done. 18 product(s) added.`
+   (las 12 de la Winter Edition ya las cargó la migración 0005)
 5. **Settings → Networking → Generate Domain** (o conectar el dominio propio).
 6. Abrir `https://TU-DOMINIO/admin/login`, pegar el `ADMIN_SETUP_TOKEN` y crear
    la cuenta de admin.
@@ -151,7 +170,7 @@ pnpm dev                  # http://localhost:3000
 pnpm check                # tsc --noEmit
 pnpm test                 # vitest
 pnpm build                # cliente + bundle del servidor
-pnpm seed                 # carga las 18 cepas (necesita DATABASE_URL)
+pnpm seed                 # carga las 30 cepas (necesita DATABASE_URL)
 ```
 
 ### Cambiar el esquema
@@ -174,11 +193,12 @@ El siguiente deploy lo aplica solo.
 
 | | |
 |---|---|
-| `client/public/products/` | Las 36 fotos de producto que vienen con el sitio (18 pouches + 18 displays) |
+| `client/public/products/` | Las 50 fotos de producto que vienen con el sitio (30 pouches + 20 displays) |
 | `client/public/brand/` | Logo vectorial (SVG), favicon, llamas y madera carbonizada del empaque |
 | `client/src/index.css` | Sistema visual: tipos de la etiqueta, recuadros, botones, fuego |
 | `client/src/components/Fire.tsx` | Llamas, brasas y la regla dorada |
-| `shared/lines.ts` | Las tres líneas: orden, formato y texto de cada una |
+| `client/src/components/Snow.tsx` | Nieve, carámbanos y el sello Winter Edition |
+| `shared/lines.ts` | Las cinco líneas: orden, formato, texto y temporada de cada una; `WINTER_SEASON` |
 | `shared/const.ts` | Datos de contacto por defecto, temas del formulario |
-| `server/seed.ts` | Las 18 cepas: nombre, tipo, color y datos de etiqueta |
+| `server/seed.ts` | Las 30 cepas: nombre, tipo, color y datos de etiqueta |
 | `drizzle/schema.ts` | Tablas |

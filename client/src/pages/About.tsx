@@ -5,7 +5,7 @@ import { PageHeader, PublicLayout } from "@/components/PublicLayout";
 import { accentStyle, useTitle } from "@/lib/catalog";
 import { trpc } from "@/lib/trpc";
 import { DEFAULT_CONTACT } from "@shared/const";
-import { groupByLine, lineSlug } from "@shared/lines";
+import { groupByLine, isWinterLine, lineSlug } from "@shared/lines";
 import { Link } from "wouter";
 
 const LABEL = [
@@ -27,7 +27,11 @@ export default function About() {
   useTitle("About Us");
   const products = trpc.catalog.publicProducts.useQuery();
   const details = trpc.site.contactDetails.useQuery().data ?? DEFAULT_CONTACT;
-  const lines = groupByLine(products.data ?? []).filter(g => g.items[0]);
+  // The three formats. The Winter Edition comes in the same ones, so it isn't
+  // a fourth way to roll it.
+  const lines = groupByLine(products.data ?? []).filter(
+    g => g.items[0] && !isWinterLine(g.name)
+  );
 
   return (
     <PublicLayout>

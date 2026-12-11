@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isHexColor, parseFacts } from "./const";
-import { groupByLine, lineSlug, LINES } from "./lines";
+import { groupByLine, isWinterLine, lineSlug, LINES } from "./lines";
 
 describe("parseFacts", () => {
   it("splits each line on the first colon only", () => {
@@ -54,5 +54,16 @@ describe("groupByLine", () => {
   it("derives a URL slug for a line the file doesn't know", () => {
     expect(lineSlug("Limited Drop #2")).toBe("limited-drop-2");
     expect(lineSlug(LINES[1].name)).toBe(LINES[1].slug);
+  });
+});
+
+describe("Winter Edition lines", () => {
+  it("are known lines, flagged as winter, listed after the core three", () => {
+    const winter = LINES.filter(l => l.season === "winter");
+    expect(winter.map(l => l.slug)).toEqual(["winter-pre-rolls", "winter-diamond-infused"]);
+    expect(LINES.slice(0, 3).every(l => !l.season)).toBe(true);
+    expect(isWinterLine("winter edition pre-rolls")).toBe(true);
+    expect(isWinterLine("THC Pre-Rolls")).toBe(false);
+    expect(isWinterLine(null)).toBe(false);
   });
 });

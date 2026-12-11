@@ -12,6 +12,12 @@ export type LineInfo = {
   /** Short format line shown next to the name. */
   format: string;
   blurb: string;
+  /**
+   * A seasonal drop. The site dresses these lines for the season (snow, ice
+   * instead of fire) and keeps them out of the "three ways to roll it" story,
+   * since they come in the same formats as the core lines.
+   */
+  season?: "winter";
 };
 
 export const LINES: LineInfo[] = [
@@ -36,7 +42,34 @@ export const LINES: LineInfo[] = [
     blurb:
       "Straight indoor exotic flower, one 1.25-gram pre-roll to a pouch, forty pouches to a display.",
   },
+  {
+    name: "Winter Edition Pre-Rolls",
+    slug: "winter-pre-rolls",
+    format: "Indoor exotic, single 1.25G pre-roll",
+    blurb:
+      "Six cold-weather strains of straight indoor exotic flower, in frosted pouches. One 1.25-gram pre-roll to a pouch, forty pouches to a display.",
+    season: "winter",
+  },
+  {
+    name: "Winter Edition Diamond Infused",
+    slug: "winter-diamond-infused",
+    format: "THC pre-rolls, 3 per pouch, 1.5G each",
+    blurb:
+      "Six holiday strains of indoor exotic flower infused with diamonds, in an iced-over jug. Three 1.5-gram pre-rolls to a pouch, ten pouches to a display.",
+    season: "winter",
+  },
 ];
+
+/**
+ * Snow over the home page hero while the Winter Edition is the news. The
+ * winter lines keep their snow either way; this only switches the extra
+ * snowfall on the fire. Set to false when the season is over.
+ */
+export const WINTER_SEASON = true;
+
+export function isWinterLine(name: string | null | undefined): boolean {
+  return lineInfo(name)?.season === "winter";
+}
 
 export function lineInfo(name: string | null | undefined): LineInfo | null {
   if (!name) return null;

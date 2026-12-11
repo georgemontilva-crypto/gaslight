@@ -24,6 +24,9 @@
   --color-ember: #ff7a18;
   --color-coal: #e02a12;
   --color-signal: #ffd500;
+  /* Winter Edition: el hielo del empaque de invierno. */
+  --color-ice: #8fd3ff;
+  --color-frost: #e8f6ff;
   --color-accent: var(--accent);
 
   --font-sans: "Archivo Variable", system-ui, sans-serif;
@@ -295,6 +298,40 @@
     box-shadow: 0 0 0 3px rgba(255, 122, 24, 0.22);
   }
 
+  /* ─── Winter Edition ──────────────────────────────────────────────────────
+     Las dos líneas de invierno cambian el fuego por hielo: la misma madera
+     carbonizada, pero fría, con escarcha arriba y nieve cayendo (Snow.tsx).
+     Lo de siempre (paneles, recuadros, botones) se queda; solo cambia el
+     color del trazo y del brillo. */
+  .tag-winter {
+    border-color: var(--color-ice);
+    background: rgba(4, 18, 34, 0.78);
+    color: var(--color-frost);
+    box-shadow: 0 0 18px -6px var(--color-ice);
+  }
+  .line-name.is-winter > :is(a, span) {
+    border-color: var(--color-ice);
+    box-shadow: 0 0 20px -8px var(--color-ice);
+  }
+  .line-name.is-winter > a:hover {
+    background: var(--color-ice);
+    color: #000;
+  }
+  .panel-frost {
+    border-color: rgba(143, 211, 255, 0.55);
+    box-shadow:
+      0 0 34px -12px rgba(120, 200, 255, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+  .btn-ice {
+    background: linear-gradient(180deg, #f4fcff 0%, #a9e0ff 55%, #5cb8f5 100%);
+    color: #031322;
+    box-shadow: 0 6px 26px -8px rgba(110, 200, 255, 0.75);
+  }
+  .btn-ice:hover {
+    filter: brightness(1.08) saturate(1.1);
+  }
+
   /* ─── La regla dorada ─────────────────────────────────────────────────────
      La línea con el rombo en el centro que cierra el logo. Separa secciones. */
   .gold-rule {
@@ -444,6 +481,42 @@
       closest-side,
       color-mix(in srgb, var(--accent) 52%, transparent) 0%,
       color-mix(in srgb, var(--accent) 16%, transparent) 55%,
+      transparent 100%
+    );
+  }
+
+  /* La madera del empaque de invierno: la misma, enfriada. Una luz azul baja
+     desde arriba como la escarcha del empaque. */
+  .frost {
+    background-color: #000;
+    background-image:
+      radial-gradient(90% 60% at 50% 0%, rgba(120, 190, 255, 0.2), transparent 70%),
+      linear-gradient(180deg, rgba(3, 14, 30, 0.6), rgba(0, 0, 0, 0.72)),
+      url("/brand/char-wood.webp");
+    background-size: cover;
+    background-position: center;
+  }
+  /* Carámbanos colgando del borde superior. */
+  .frost-edge {
+    height: clamp(34px, 5vw, 62px);
+    background: linear-gradient(180deg, rgba(240, 250, 255, 0.9), rgba(150, 210, 255, 0.35));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0H120V6L114 28L109 8L103 42L97 10L92 24L86 8L79 48L73 10L68 28L62 8L56 36L50 10L45 22L39 8L32 40L26 10L21 26L15 8L10 30L5 8L0 16Z' fill='white'/%3E%3C/svg%3E") repeat-x top left / 120px 100%;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0H120V6L114 28L109 8L103 42L97 10L92 24L86 8L79 48L73 10L68 28L62 8L56 36L50 10L45 22L39 8L32 40L26 10L21 26L15 8L10 30L5 8L0 16Z' fill='white'/%3E%3C/svg%3E") repeat-x top left / 120px 100%;
+    opacity: 0.5;
+  }
+  /* Letras heladas: el degradado del hielo dentro del texto. */
+  .text-iced {
+    background: linear-gradient(180deg, #ffffff 0%, #cdeeff 45%, #6cc2ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 18px rgba(120, 200, 255, 0.45));
+  }
+  .glow-ice {
+    background: radial-gradient(
+      closest-side,
+      rgba(143, 211, 255, 0.45) 0%,
+      rgba(143, 211, 255, 0.12) 55%,
       transparent 100%
     );
   }

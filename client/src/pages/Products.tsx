@@ -1,9 +1,11 @@
 import { PageHeader, PublicLayout } from "@/components/PublicLayout";
 import { ProductCard } from "@/components/ProductCard";
+import { FrostEdge, Snow, WinterBadge } from "@/components/Snow";
 import { strainLabel, useTitle } from "@/lib/catalog";
 import { trpc } from "@/lib/trpc";
 import { STRAINS, type Strain } from "@shared/const";
-import { groupByLine, lineSlug } from "@shared/lines";
+import { cn } from "@/lib/utils";
+import { groupByLine, isWinterLine, lineSlug } from "@shared/lines";
 import { useLocation, useSearch } from "wouter";
 
 /**
@@ -23,7 +25,12 @@ export default function Products() {
   const all = products.data ?? [];
   const allGroups = groupByLine(all);
 
-  const groups = allGroups
+  // The Winter Edition is the news, so on this page it comes first.
+  const ordered = [
+    ...allGroups.filter(g => isWinterLine(g.name)),
+    ...allGroups.filter(g => !isWinterLine(g.name)),
+  ];
+  const groups = ordered
     .filter(g => !line || lineSlug(g.name) === line)
     .map(g => ({
       ...g,
@@ -42,8 +49,8 @@ export default function Products() {
   return (
     <PublicLayout>
       <PageHeader title="Products">
-        Three lines, six strains in each. Pick one to see what's in it and
-        find its lab report.
+        Three lines, six strains in each, and the Winter Edition on top. Pick
+        one to see what's in it and find its lab report.
       </PageHeader>
 
       <div className="container py-10">
@@ -87,19 +94,43 @@ export default function Products() {
           </div>
         ) : (
           <div className="mt-12 space-y-16">
-            {groups.map(group => (
+            {groups.map(group => {
+              const winter = isWinterLine(group.name);
+              return (
               <section key={group.name} aria-labelledby={`line-${lineSlug(group.name)}`}>
-                <div className="border-b border-rule pb-5">
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                {/* A winter line opens on a strip of snowfall instead of a
+                    plain rule. */}
+                <div
+                  className={cn(
+                    "relative isolate overflow-hidden border-b border-rule pb-5",
+                    winter && "frost panel panel-frost !border px-5 pt-12 md:px-7 md:pb-7 md:pt-14"
+                  )}
+                >
+                  {winter && (
+                    <>
+                      <Snow density={0.6} className="-z-10" />
+                      <FrostEdge />
+                    </>
+                  )}
+                  {winter && <WinterBadge className="relative mb-4" />}
+                  <div className="relative flex flex-wrap items-center gap-x-5 gap-y-3">
                     <h2
                       id={`line-${lineSlug(group.name)}`}
-                      className="line-name md:!text-[1.5rem]"
+                      className={cn("line-name md:!text-[1.5rem]", winter && "is-winter")}
                     >
                       <span>{group.name}</span>
                     </h2>
-                    {group.info && <p className="label text-gold">{group.info.format}</p>}
+                    {group.info && (
+                      <p className={cn("label", winter ? "text-ice" : "text-gold")}>
+                        {group.info.format}
+                      </p>
+                    )}
                   </div>
-                  {group.info && <p className="mt-3 max-w-2xl text-ash">{group.info.blurb}</p>}
+                  {group.info && (
+                    <p className={cn("relative mt-3 max-w-2xl", winter ? "text-bone/80" : "text-ash")}>
+                      {group.info.blurb}
+                    </p>
+                  )}
                 </div>
                 <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
                   {group.items.map(p => (
@@ -107,7 +138,8 @@ export default function Products() {
                   ))}
                 </div>
               </section>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

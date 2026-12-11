@@ -1,5 +1,6 @@
 /**
- * Carga inicial del catálogo de Gas Light: las 18 cepas de las tres líneas,
+ * Carga inicial del catálogo de Gas Light: las 30 cepas de las cinco líneas
+ * (las tres de siempre y las dos de la Winter Edition),
  * con las fotos que vienen en el repo (client/public/products) y los datos que
  * están impresos en los empaques.
  *
@@ -23,6 +24,11 @@ type SeedProduct = {
   accent: string;
   /** Solo si el slug no sale del nombre tal cual (ver Grand Daddy Purple). */
   slug?: string;
+  /**
+   * Esta cepa trae foto del display (`<slug>-box.webp`) aunque la línea no la
+   * tenga para todas: en la Winter Edition solo hay foto del display de una.
+   */
+  boxShot?: boolean;
 };
 
 type SeedLine = {
@@ -125,6 +131,54 @@ export const CATALOG: SeedLine[] = [
       { name: "Black Truffle", strain: "sativa", accent: "#e6cc8f" },
       { name: "White Runtz", strain: "hybrid", accent: "#f1ece4" },
       { name: "Rainbow Belts", strain: "hybrid", accent: "#f04bb0" },
+    ],
+  },
+  // Winter Edition (dic 2026): las mismas presentaciones, empaque helado.
+  // drizzle/0005_winter_edition.sql las carga en una base que ya existe.
+  {
+    collection: "Winter Edition Pre-Rolls",
+    slugPrefix: "winter-pre-rolls",
+    subtitle: "Single 1.25G pre-roll",
+    describe: (name, strain) =>
+      `${name}, from the Winter Edition: indoor exotic flower rolled straight, in a frosted pouch. ${article(strain)}. One 1.25-gram pre-roll to a pouch, forty pouches to a display.`,
+    facts: [
+      "Edition: Winter Edition",
+      "Per pouch: 1 pre-roll",
+      "Net weight: 1.25 G per pouch (0.044 oz)",
+      "Display: 40 pouches, 50 G (1.76 oz)",
+      ...COMPLIANCE_FACTS,
+    ],
+    products: [
+      { name: "Frost Bite", strain: "sativa", accent: "#dcef2a" },
+      { name: "Black Ice", strain: "indica", accent: "#ead9a6" },
+      // Así, sin la c, viene impreso en el empaque.
+      { name: "Artic Haze", strain: "sativa", accent: "#f06cbf" },
+      { name: "Snow Drift", strain: "hybrid", accent: "#ec1c2e", boxShot: true },
+      { name: "Polar Kush", strain: "indica", accent: "#a6e6dc" },
+      { name: "Ice Storm", strain: "hybrid", accent: "#e3d6ee" },
+    ],
+  },
+  {
+    collection: "Winter Edition Diamond Infused",
+    slugPrefix: "winter-diamond-infused",
+    subtitle: "3 per pouch, 1.5G each",
+    describe: (name, strain) =>
+      `${name}, from the Winter Edition: indoor exotic flower infused with diamonds, in an iced-over jug. ${article(strain)}. Three 1.5-gram pre-rolls to a pouch, ten pouches to a display.`,
+    facts: [
+      "Edition: Winter Edition",
+      "Per pouch: 3 pre-rolls",
+      "Per pre-roll: 1.5 G",
+      "Net weight: 4.5 G per pouch (0.15 oz)",
+      "Display: 10 pouches, 45 G (1.58 oz)",
+      ...COMPLIANCE_FACTS,
+    ],
+    products: [
+      { name: "Silent Night", strain: "indica", accent: "#eef3f8", boxShot: true },
+      { name: "Naughty List", strain: "indica", accent: "#f2e21e" },
+      { name: "North Star", strain: "sativa", accent: "#42d13b" },
+      { name: "Mistletoe", strain: "hybrid", accent: "#1fb8d0" },
+      { name: "Sleigh Ride", strain: "sativa", accent: "#ec2b33" },
+      { name: "Holiday Haze", strain: "hybrid", accent: "#a77bf0" },
     ],
   },
 ];
@@ -304,7 +358,7 @@ export function catalogRows() {
         // Las fotos viajan con el sitio, así que no hay clave de R2 que borrar.
         imageUrl: `/products/${slug}.webp`,
         imageKey: null,
-        altImageUrl: line.hasBoxShot ? `/products/${slug}-box.webp` : null,
+        altImageUrl: line.hasBoxShot || p.boxShot ? `/products/${slug}-box.webp` : null,
         altImageKey: null,
         sortOrder: (lineIndex + 1) * 100 + i,
         published: true,

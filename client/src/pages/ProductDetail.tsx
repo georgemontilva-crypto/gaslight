@@ -1,11 +1,12 @@
 import { Embers } from "@/components/Fire";
 import { Pack } from "@/components/Pack";
 import { ProductCard } from "@/components/ProductCard";
+import { FrostEdge, Snow, WinterBadge } from "@/components/Snow";
 import { PublicLayout } from "@/components/PublicLayout";
 import { accentStyle, strainLabel, useTitle } from "@/lib/catalog";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
-import { lineSlug } from "@shared/lines";
+import { isWinterLine, lineSlug } from "@shared/lines";
 import { ChevronLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
@@ -48,6 +49,7 @@ export default function ProductDetail() {
     );
   }
 
+  const winter = isWinterLine(p.collection);
   const shots = [p.imageUrl, p.altImageUrl].filter((s): s is string => Boolean(s));
   const current = shots[shot] ?? shots[0] ?? null;
   const siblings = (catalog.data ?? []).filter(
@@ -57,8 +59,21 @@ export default function ProductDetail() {
   return (
     <PublicLayout>
       <div style={accentStyle(p.accentColor)}>
-        <div className="char relative isolate overflow-hidden border-b border-rule">
-          <Embers density={0.6} />
+        <div
+          className={cn(
+            "relative isolate overflow-hidden border-b border-rule",
+            winter ? "frost" : "char"
+          )}
+        >
+          {/* Winter packs get snow where the rest get embers. */}
+          {winter ? (
+            <>
+              <Snow />
+              <FrostEdge />
+            </>
+          ) : (
+            <Embers density={0.6} />
+          )}
           <div className="container relative pt-6">
             <Link
               href={p.collection ? `/products?line=${lineSlug(p.collection)}` : "/products"}
@@ -104,7 +119,10 @@ export default function ProductDetail() {
             </div>
 
             <div>
-              {p.collection && <p className="label text-gold">{p.collection}</p>}
+              {winter && <WinterBadge className="mb-4" />}
+              {p.collection && (
+                <p className={cn("label", winter ? "text-ice" : "text-gold")}>{p.collection}</p>
+              )}
               <h1 className="strain mt-3 text-balance text-[4.2rem] text-accent md:text-[6.5rem]">
                 {p.name}
               </h1>
